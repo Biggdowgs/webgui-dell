@@ -1,0 +1,41 @@
+:root { color-scheme: dark; }
+
+body{
+  margin:0;
+  font-family:system-ui,sans-serif;
+  color:#e8eef6;
+  background:#07090c url("/assets/images/dz-driver-wallpaper.png") center/cover no-repeat fixed;
+}
+
+/* Use this wrapper on pages where you want readability */
+.dz-wrap{
+  max-width:1100px;
+  margin:0 auto;
+  padding:18px 16px 60px;
+  background: rgba(0,0,0,.55);
+  backdrop-filter: blur(6px);
+  border-radius: 18px;
+}
+
+/* Header styling you already like */
+header{
+  padding:14px 16px;
+  border-bottom:1px solid #2a0f12;
+  background:linear-gradient(180deg,#0a0d12,#07090c);
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.pill{
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:999px;
+  border:1px solid #3a1418;
+  color:#b8c0cc;
+  font-size:12px;
+  text-decoration:none;
+}
+
+.pill:hover{ border-color:#ff4d5a; color:#ff4d5a; }

@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DeadZone Browse</title>
+  <link rel="stylesheet" href="/assets/css/deadzone.css">
+  <style>
+    :root { color-scheme: dark; }
+    body{
+      margin:0;
+      font-family:system-ui,sans-serif;
+      color:#e8eef6;
+      background:#07090c url("/assets/images/dz-driver-wallpaper.png") center/cover no-repeat fixed;
+    }
+    header{
+      padding:14px 16px;
+      border-bottom:1px solid #2a0f12;
+      background:linear-gradient(180deg,#0a0d12,#07090c);
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+    }
+    .brand{ display:flex; gap:10px; align-items:center; }
+    .dot{ width:10px; height:10px; border-radius:999px; background:#ff4d5a; box-shadow:0 0 14px rgba(255,77,90,.55); }
+    .muted{ color:#b8c0cc; }
+    .dz-wrap{ max-width:1100px; margin:0 auto; padding:18px 16px 60px; }
+    .card{ background:rgba(11,15,20,.90); border:1px solid #2a0f12; border-radius:16px; padding:14px; box-shadow:0 12px 34px rgba(0,0,0,.35); }
+    .controls{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    input, select, button{
+      background:#07090c; color:#e8eef6;
+      border:1px solid #3a1418; border-radius:12px;
+      padding:10px 12px; outline:none;
+    }
+    input{ min-width:240px; }
+    button:hover{ border-color:#ff4d5a; cursor:pointer; }
+    button:disabled{ opacity:.55; cursor:not-allowed; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .pill{ display:inline-block; padding:3px 8px; border-radius:999px; border:1px solid #3a1418; color:#b8c0cc; font-size:12px; }
+    a{ color:#bfe3ff; text-decoration:none; }
+    a:hover{ color:#ff4d5a; }
+    table{ width:100%; border-collapse:collapse; }
+    th, td{ padding:10px 10px; border-bottom:1px solid #1c0f12; font-size:14px; }
+    th{ text-align:left; color:#ffb4bc; font-weight:600; user-select:none; }
+    tr:hover td{ background:#080c12; }
+    .right{ text-align:right; }
+    .warn{ color:#ffb4bc; }
+    .path{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .upload{
+      margin: 10px 0 14px;
+      border:1px dashed #3a1418;
+      border-radius:16px;
+      padding:12px;
+      background:#07090c;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .drop{
+      flex: 1 1 340px;
+      min-height: 54px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px dashed #3a1418;
+      background:#080c12;
+    }
+    .drop.dragover{
+      border-color:#ff4d5a;
+      box-shadow:0 0 0 2px rgba(255,77,90,.20) inset;
+    }
+    .progress{
+      width: 240px;
+      height: 10px;
+      border-radius:999px;
+      border:1px solid #3a1418;
+      overflow:hidden;
+      background:#07090c;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background:#ff4d5a;
+      box-shadow:0 0 14px rgba(255,77,90,.55);
+      transition: width .12s linear;
+    }
+    .footer{ margin-top:10px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <div><strong>DeadZone File Browser</strong></div>
+        <div class="muted">/srv/files via nginx autoindex (JSON) + uploads</div>
+      </div>
+    </div>
+    <div class="muted">
+      <a href="/files/" class="pill">Vault</a>
+      <a href="/files/browse/" class="pill">Browse</a>
+    </div>
+  </header>
+
+  <div class="dz-wrap">
+    <div class="card">
+      <div class="controls">
+        <div class="row">
+          <select id="folder" title="Folder">
+            <option value="">Folder: (root)</option>
+            <option value="downloads">Folder: downloads</option>
+            <option value="share">Folder: share</option>
+            <option value="documents">Folder: documents</option>
+          </select>
+
+          <select id="moveTo" title="Move destination">
+            <option value="">Move to: (root)</option>
+            <option value="downloads">Move to: downloads</option>
+            <option value="share">Move to: share</option>
+            <option value="documents">Move to: documents</option>
+          </select>
+
+          <input id="q" placeholder="Search filenames…" />
+          <select id="sort">
+            <option value="name">Sort: Name</option>
+            <option value="size">Sort: Size</option>
+            <option value="time">Sort: Modified</option>
+          </select>
+          <select id="dir">
+            <option value="asc">Asc</option>
+            <option value="desc">Desc</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <button id="refresh">Refresh</button>
+          <span class="pill" id="count">0 files</span>
+        </div>
+      </div>
+
+      <div class="upload">
+        <div class="drop" id="drop">
+          <span class="pill">Upload</span>
+          <span class="muted">Drop files here, or choose a file. Uploads go to the selected folder.</span>
+        </div>
+
+        <div class="row">
+          <input id="file" type="file" />
+          <button id="uploadBtn">Upload</button>
+        </div>
+
+        <div class="row">
+          <div class="progress" title="Upload progress">
+            <div class="bar" id="bar"></div>
+          </div>
+          <span class="pill" id="upStatus">Idle</span>
+        </div>
+      </div>
+
+      <div class="muted" style="margin:0 0 10px;">
+        Source: <span class="path" id="src">/files/list/</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th class="right">Size</th>
+            <th>Modified</th>
+            <th>Download</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <tr><td colspan="4" class="muted">Loading…</td></tr>
+        </tbody>
+      </table>
+
+      <div style="height:12px"></div>
+
+      <div class="card" style="padding:12px;">
+        <div class="controls" style="margin-bottom:10px;">
+          <div class="row">
+            <strong>Preview</strong>
+            <span class="pill" id="pvMeta">none</span>
+          </div>
+          <div class="row">
+            <input id="pvFind" placeholder="Search in preview…" />
+            <button id="pvPrev">Prev</button>
+            <button id="pvNext">Next</button>
+            <button id="pvClear">Clear</button>
+          </div>
+        </div>
+
+        <pre id="pvBox" style="margin:0; padding:12px; border-radius:12px; background:#07090c; border:1px solid #2a0f12; overflow:auto; max-height:360px;">Click “Preview” on a file…</pre>
+      </div>
+
+      <div class="footer">
+        <div class="muted">Tip: drop files into <span class="path">~/fedora-webgui/files</span> on the host.</div>
+        <div class="muted" id="status"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+/* Path helpers */
+function currentFolderPrefix(){
+  const folder = $("folder").value.trim();
+  return folder ? (folder.replace(/\/+$/,'') + "/") : "";
+}
+function folderPath(name){ return currentFolderPrefix() + name; }
+
+/* Preview */
+async function fetchPreview(path){
+  const u = "/files/api/files/preview?path=" + encodeURIComponent(path);
+  const r = await fetch(u, { cache: "no-store" });
+  const ct = (r.headers.get("content-type") || "").toLowerCase();
+  const payload = ct.includes("application/json") ? await r.json() : { detail: await r.text() };
+  if (!r.ok) throw new Error(payload.detail || ("HTTP " + r.status));
+  return payload;
+}
+
+let pvText = "";
+let pvMatches = [];
+let pvIndex = -1;
+
+function findAll(needle){
+  pvMatches = [];
+  pvIndex = -1;
+  if (!needle) return;
+  const n = needle.toLowerCase();
+  const t = pvText.toLowerCase();
+  let pos = 0;
+  while (true){
+    const i = t.indexOf(n, pos);
+    if (i === -1) break;
+    pvMatches.push([i, i + n.length]);
+    pos = i + n.length;
+    if (pvMatches.length > 500) break;
+  }
+}
+
+function highlightAt(i){
+  if (!pvMatches.length) return;
+  pvIndex = (i + pvMatches.length) % pvMatches.length;
+  const [start, end] = pvMatches[pvIndex];
+  const box = $("pvBox");
+  const before = pvText.slice(0, start);
+  const hit = pvText.slice(start, end);
+  const after = pvText.slice(end);
+  box.textContent = before + hit + after;
+  const linesBefore = before.split("\n").length;
+  box.scrollTop = Math.max(0, (linesBefore - 3) * 18);
+  $("pvMeta").textContent = `match ${pvIndex + 1}/${pvMatches.length}`;
+}
+
+window.previewFile = async function(path){
+  try{
+    $("pvBox").textContent = "Loading preview…";
+    $("pvMeta").textContent = path;
+    const data = await fetchPreview(path);
+    pvText = data.text || "";
+    $("pvBox").textContent = pvText || "(empty)";
+    $("pvMeta").textContent = `${data.path} (${data.size} bytes)`;
+    const q = $("pvFind").value.trim();
+    findAll(q);
+    if (pvMatches.length) highlightAt(0);
+  } catch(e){
+    $("pvBox").textContent = "Preview failed: " + e;
+    $("pvMeta").textContent = "error";
+  }
+};
+
+/* Listing helpers */
+function fmtBytes(n){
+  if (!Number.isFinite(n)) return "-";
+  const units = ["B","KB","MB","GB","TB"];
+  let i = 0;
+  while (n >= 1024 && i < units.length-1){ n /= 1024; i++; }
+  return (i === 0 ? n.toFixed(0) : n.toFixed(1)) + " " + units[i];
+}
+function fmtTime(ts){
+  if (!ts) return "-";
+  if (typeof ts === "string") return ts;
+  if (typeof ts === "number") return new Date(ts * 1000).toLocaleString();
+  return String(ts);
+}
+function listBase(){
+  const folder = $("folder").value.trim();
+  const base = folder ? `/files/list/${encodeURIComponent(folder)}/` : "/files/list/";
+  $("src").textContent = base;
+  return base;
+}
+
+async function load(){
+  $("status").textContent = "Fetching…";
+  const base = listBase();
+  const r = await fetch(base, { cache: "no-store", credentials: "include" });
+  if (r.status === 401) throw new Error("401 Unauthorized (log into /files/ first)");
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const ct = (r.headers.get("content-type") || "").toLowerCase();
+  if (!ct.includes("application/json")){
+    const text = await r.text();
+    throw new Error("Expected JSON, got: " + ct + " :: " + text.slice(0,80));
+  }
+  const data = await r.json();
+  const entries = Array.isArray(data) ? data : (data.entries || []);
+  return entries.filter(e => (e.type || "").toLowerCase() !== "directory" && e.name && e.name !== "../");
+}
+
+function render(items){
+  const q = $("q").value.trim().toLowerCase();
+  const sort = $("sort").value;
+  const dir = $("dir").value;
+  const base = listBase();
+
+  let out = items.filter(e => e.name.toLowerCase().includes(q));
+  out.sort((a,b) => {
+    const s = (x) => (x ?? "");
+    if (sort === "name") return s(a.name).localeCompare(s(b.name));
+    if (sort === "size") return (a.size||0) - (b.size||0);
+    if (sort === "time") return (a.mtime||0) - (b.mtime||0);
+    return 0;
+  });
+  if (dir === "desc") out.reverse();
+
+  $("count").textContent = `${out.length} files`;
+
+  const rows = out.map(e => {
+    const name = e.name;
+    const size = fmtBytes(e.size || 0);
+    const mod = fmtTime(e.mtime || e.date || e.modified || "");
+    const href = base + encodeURIComponent(name);
+    const rel = folderPath(name);
+    return `
+      <tr>
+        <td><a href="${href}">${name}</a></td>
+        <td class="right">${size}</td>
+        <td class="muted">${mod}</td>
+        <td class="row" style="gap:8px;">
+          <a class="pill" href="${href}" download>Download</a>
+          <button class="pill previewBtn" type="button" data-path="${rel}">Preview</button>
+          <button class="pill moveBtn" type="button" data-path="${rel}">Move</button>
+          <button class="pill renameBtn" type="button" data-path="${rel}">Rename</button>
+          <button class="pill delBtn" type="button" data-path="${rel}">Delete</button>
+     </td>
+      </tr>`;
+  }).join("");
+
+  $("rows").innerHTML = rows || `<tr><td colspan="4" class="muted">No matches.</td></tr>`;
+  $("status").textContent = "OK";
+}
+
+let cache = [];
+async function refresh(){
+  try{
+    await fetch("/files/", { cache: "no-store", credentials: "include" });
+    cache = await load();
+    render(cache);
+  } catch (e){
+    $("rows").innerHTML = `<tr><td colspan="4" class="warn">Failed: ${e}</td></tr>`;
+    $("status").textContent = "Error";
+  }
+}
+
+/* Move API */
+async function moveFile(src, destDir){
+  const r = await fetch("/files/api/files/move", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    cache: "no-store",
+    body: JSON.stringify({ src: src, dest_dir: destDir })
+  });
+  const ct = (r.headers.get("content-type") || "").toLowerCase();
+  const payload = ct.includes("application/json") ? await r.json() : { detail: await r.text() };
+  if (!r.ok) throw new Error(payload.detail || ("HTTP " + r.status));
+  return payload;
+}
+
+async function deleteFile(path){
+  const r = await fetch("/files/api/files/delete", {
+    method: "POST",
+    headers: { "Content-Type":"application/json" },
+    cache: "no-store",
+    body: JSON.stringify({ path })
+  });
+  const ct = (r.headers.get("content-type") || "").toLowerCase();
+  const payload = ct.includes("application/json") ? await r.json() : { detail: await r.text() };
+  if (!r.ok) throw new Error(payload.detail || ("HTTP " + r.status));
+  return payload;
+}
+
+async function renameFile(src, newName){
+  const r = await fetch("/files/api/files/rename", {
+    method: "POST",
+    headers: { "Content-Type":"application/json" },
+    cache: "no-store",
+    body: JSON.stringify({ src, new_name: newName })
+  });
+  const ct = (r.headers.get("content-type") || "").toLowerCase();
+  const payload = ct.includes("application/json") ? await r.json() : { detail: await r.text() };
+  if (!r.ok) throw new Error(payload.detail || ("HTTP " + r.status));
+  return payload;
+}
+
+
+/* Upload */
+function setProgress(pct){
+  pct = Math.max(0, Math.min(100, pct));
+  $("bar").style.width = pct.toFixed(0) + "%";
+}
+
+function uploadFile(file){
+  return new Promise((resolve, reject) => {
+    const folder = $("folder").value.trim();
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("path", folder);
+
+    $("upStatus").textContent = `Uploading: ${file.name}`;
+    setProgress(0);
+    $("uploadBtn").disabled = true;
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/files/upload/", true);
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) setProgress((e.loaded / e.total) * 100);
+    };
+
+    xhr.onload = () => {
+      $("uploadBtn").disabled = false;
+      if (xhr.status >= 200 && xhr.status < 300){
+        setProgress(100);
+        $("upStatus").textContent = "Upload complete";
+        resolve(xhr.responseText);
+      } else {
+        $("upStatus").textContent = `Upload failed (${xhr.status})`;
+        reject(new Error(xhr.status + " " + xhr.responseText));
+      }
+    };
+
+    xhr.onerror = () => {
+      $("uploadBtn").disabled = false;
+      $("upStatus").textContent = "Upload failed (network)";
+      reject(new Error("network error"));
+    };
+
+    xhr.send(fd);
+  });
+}
+
+async function doUpload(files){
+  const list = Array.from(files || []);
+  if (!list.length){
+    $("upStatus").textContent = "Pick a file first";
+    return;
+  }
+  try{
+    for (const f of list) await uploadFile(f);
+    await refresh();
+  } catch (e){
+    console.error(e);
+  }
+}
+
+/* Events */
+$("pvFind").addEventListener("input", () => {
+  const q = $("pvFind").value.trim();
+  findAll(q);
+  if (pvMatches.length) highlightAt(0);
+});
+
+$("pvNext").addEventListener("click", () => highlightAt(pvIndex + 1));
+$("pvPrev").addEventListener("click", () => highlightAt(pvIndex - 1));
+$("pvClear").addEventListener("click", () => {
+  pvText = "";
+  pvMatches = [];
+  pvIndex = -1;
+  $("pvFind").value = "";
+  $("pvMeta").textContent = "none";
+  $("pvBox").textContent = "Click “Preview” on a file…";
+});
+
+$("rows").addEventListener("click", async (e) => {
+  const pbtn = e.target.closest(".previewBtn");
+  if (pbtn) return previewFile(pbtn.getAttribute("data-path"));
+
+  const mbtn = e.target.closest(".moveBtn");
+  if (!mbtn) return;
+
+  const src = mbtn.getAttribute("data-path");
+  const dest = $("moveTo").value.trim();
+
+  if (!dest){
+    alert("Pick a destination folder first (downloads/share/documents).");
+    return;
+  }
+
+  try{
+    $("status").textContent = `Moving ${src} -> ${dest}/ ...`;
+    await moveFile(src, dest);
+    await refresh();
+    $("status").textContent = "Moved";
+  } catch(err){
+    $("status").textContent = "Move failed";
+    alert("Move failed: " + err);
+  }
+  const rbtn = e.target.closest(".renameBtn");
+  if (rbtn){
+    const src = rbtn.getAttribute("data-path");
+    const base = src.split("/").pop();
+    const newName = prompt("Rename to:", base);
+    if (!newName) return;
+
+    try{
+      $("status").textContent = `Renaming ${src}…`;
+      await renameFile(src, newName.trim());
+      await refresh();
+      $("status").textContent = "Renamed";
+    } catch(err){
+      $("status").textContent = "Rename failed";
+      alert("Rename failed: " + err);
+    }
+    return;
+  }
+
+  const dbtn = e.target.closest(".delBtn");
+  if (dbtn){
+    const path = dbtn.getAttribute("data-path");
+    if (!confirm(`Delete this file?\n\n${path}`)) return;
+
+    try{
+      $("status").textContent = `Deleting ${path}…`;
+      await deleteFile(path);
+      await refresh();
+      $("status").textContent = "Deleted";
+    } catch(err){
+      $("status").textContent = "Delete failed";
+      alert("Delete failed: " + err);
+    }
+    return;
+ }
+
+});
+
+["q","sort","dir"].forEach(id => $(id).addEventListener("input", () => render(cache)));
+$("folder").addEventListener("change", refresh);
+$("refresh").addEventListener("click", refresh);
+
+$("uploadBtn").addEventListener("click", () => doUpload($("file").files));
+$("file").addEventListener("change", () => {
+  const f = $("file").files && $("file").files[0];
+  if (f) $("upStatus").textContent = `Ready: ${f.name}`;
+});
+
+const drop = $("drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("dragover"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("dragover"));
+drop.addEventListener("drop", (e) => {
+  e.preventDefault();
+  drop.classList.remove("dragover");
+  if (e.dataTransfer && e.dataTransfer.files) doUpload(e.dataTransfer.files);
+});
+
+refresh();
+</script>
+</body>
+</html>
+HTML

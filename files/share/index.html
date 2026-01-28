@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DeadZone Vault: Share</title>
+  <link rel="stylesheet" href="/assets/css/deadzone.css">
+  <style>
+    .card{background:#0b0f14;border:1px solid #2a0f12;border-radius:16px;padding:16px;box-shadow:0 12px 34px rgba(0,0,0,.35);}
+    .muted{color:#b8c0cc;}
+    a.box{display:block;padding:14px;border-radius:16px;border:1px solid #3a1418;background:rgba(0,0,0,.35);color:#e8eef6;text-decoration:none;}
+    a.box:hover{border-color:#ff4d5a;color:#ff4d5a;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px;}
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div style="font-weight:800;">Share</div>
+      <div class="muted">/files/share/</div>
+    </div>
+    <div class="muted">
+      <a class="pill" href="/files/">Vault</a>
+      <a class="pill" href="/files/browse/">Browse UI</a>
+      <a class="pill" href="/admin/">Admin</a>
+    </div>
+  </header>
+
+  <main class="dz-wrap">
+    <div class="card">
+      <div class="muted">This folder is for items meant to be shared with The Convoy.</div>
+      <div class="grid">
+        <a class="box" href="/files/browse/">Open Browse UI</a>
+        <a class="box" href="/files/list/share/">View JSON listing</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

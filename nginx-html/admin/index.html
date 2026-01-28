@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="/assets/css/deadzone.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DeadZone Admin</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin:0; font-family: system-ui, sans-serif; color:#e8eef6; }
+    header { padding:14px 16px; border-bottom:1px solid #2a0f12; display:flex; gap:12px; align-items:center; background:linear-gradient(180deg,#0a0d12,#07090c); }
+    .mark { width:10px; height:10px; border-radius:50%; background:#8b949e; box-shadow:0 0 0 4px rgba(139,148,158,.12); }
+    .title { font-weight:900; letter-spacing:.8px; text-transform:uppercase; }
+    .sub { margin-left:auto; color:#b8c0cc; font-size:12px; }
+    main { max-width: 1100px; margin: 18px auto; padding: 0 16px 40px; }
+    .grid { display:grid; grid-template-columns: 1.2fr .8fr; gap:14px; }
+    @media (max-width: 980px){ .grid{ grid-template-columns:1fr; } }
+    .card { background:#0b0f14; border:1px solid #2a0f12; border-radius:14px; padding:14px; box-shadow: 0 12px 34px rgba(0,0,0,.35); }
+    h2 { margin:0 0 10px; font-size:13px; letter-spacing:.6px; text-transform:uppercase; color:#ff4d5a; }
+    .row { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px dashed rgba(255,77,90,.18); }
+    .row:last-child{ border-bottom:none; }
+    .k { color:#b8c0cc; }
+    .v { font-variant-numeric: tabular-nums; }
+    .pill { display:inline-flex; align-items:center; gap:8px; padding:7px 10px; border-radius:999px; border:1px solid #3a1418; background:#07090c; }
+    .led { width:8px; height:8px; border-radius:50%; background:#8b949e; }
+    .ok { background:#22c55e; box-shadow:0 0 0 4px rgba(34,197,94,.12); }
+    .bad{ background:#ef4444; box-shadow:0 0 0 4px rgba(239,68,68,.12); }
+    button { cursor:pointer; padding:10px 12px; border-radius:12px; border:1px solid #3a1418; background:#07090c; color:#e8eef6; }
+    button:hover { border-color:#ff4d5a; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; }
+    pre { margin:0; padding:12px; border-radius:12px; background:#07090c; border:1px solid #2a0f12; overflow:auto; }
+    .bar { height:10px; border-radius:999px; background:#07090c; border:1px solid #2a0f12; overflow:hidden; }
+    .bar > div { height:100%; width:0%; background:#ff4d5a; }
+    table { width:100%; border-collapse: collapse; font-size:12px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px dashed rgba(255,77,90,.18); }
+    th { color:#b8c0cc; font-weight:700; }
+    code { color:#ffb4bc; }
+    .hint { color:#b8c0cc; font-size:12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div id="hdrDot" class="mark"></div>
+    <div class="title">DeadZone Admin Console</div>
+    <div class="sub" id="clock">—</div>
+  </header>
+
+  <main class="dz-wrap">
+    <div class="grid">
+      <section class="card">
+        <h2>System Telemetry</h2>
+
+        <div class="row">
+          <div class="k">Link</div>
+          <div class="v"><span class="pill"><span id="apiLed" class="led"></span><span id="apiText">checking…</span></span></div>
+        </div>
+
+        <div class="row"><div class="k">Container</div><div class="v" id="container">—</div></div>
+        <div class="row"><div class="k">Uptime</div><div class="v" id="uptime">—</div></div>
+        <div class="row"><div class="k">Load</div><div class="v" id="load">—</div></div>
+
+        <div class="row">
+          <div class="k">CPU used</div>
+          <div class="v" style="min-width:240px">
+            <div class="bar"><div id="cpuBar"></div></div>
+            <div class="hint"><span id="cpuPct">—</span></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="k">Memory</div>
+          <div class="v" style="min-width:240px">
+            <div class="bar"><div id="memBar"></div></div>
+            <div class="hint"><span id="memText">—</span></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="k">Disk /</div>
+          <div class="v" style="min-width:240px">
+            <div class="bar"><div id="diskBar"></div></div>
+            <div class="hint"><span id="diskText">—</span></div>
+          </div>
+        </div>
+
+        <div style="height:10px"></div>
+        <div class="actions">
+          <button id="btnRefresh">Refresh</button>
+          <button id="btnAuto">Auto: ON</button>
+          <button onclick="location.href='/files/'">Open File Vault</button>
+        </div>
+
+        <div style="height:10px"></div>
+        <div class="hint">Admin API: <code>/admin/api/status</code> (protected)</div>
+      </section>
+
+      <section class="card">
+        <h2>Network</h2>
+        <table>
+          <thead><tr><th>Interface</th><th>RX</th><th>TX</th></tr></thead>
+          <tbody id="netBody"><tr><td colspan="3" class="hint">—</td></tr></tbody>
+        </table>
+
+        <div style="height:14px"></div>
+
+        <h2>Nginx Logs</h2>
+        <div class="actions">
+          <button id="btnErr">Error</button>
+          <button id="btnAcc">Access</button>
+          <button id="btnLogRefresh">Refresh</button>
+        </div>
+        <div style="height:10px"></div>
+        <pre id="nginxLog">Select a log…</pre>
+
+
+        <div style="height:14px"></div>
+        <h2>Raw Packet</h2>
+        <pre id="raw">{}</pre>
+      </section>
+     </div>
+  </main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function setApi(ok, text){
+    $("apiText").textContent = text;
+    $("apiLed").className = "led " + (ok ? "ok" : "bad");
+    $("hdrDot").style.background = ok ? "#22c55e" : "#ef4444";
+  }
+
+  function fmtBytes(n){
+    const units = ["B","KB","MB","GB","TB"];
+    let x = Number(n);
+    let u = 0;
+    while (x >= 1024 && u < units.length-1){ x /= 1024; u++; }
+    return `${x.toFixed(1)} ${units[u]}`;
+  }
+
+  function setBar(el, pct){
+    const p = Math.max(0, Math.min(100, pct));
+    el.style.width = p + "%";
+  }
+
+  function tickClock(){ $("clock").textContent = new Date().toLocaleString(); }
+  setInterval(tickClock, 1000); tickClock();
+
+  let auto = true;
+  let timer = null;
+
+  async function fetchStatus(){
+    try{
+      const r = await fetch("/admin/api/status", { cache: "no-store" });
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      const data = await r.json();
+
+      $("raw").textContent = JSON.stringify(data, null, 2);
+      $("container").textContent = data.container ?? "—";
+      $("uptime").textContent = data.uptime ?? "—";
+      $("load").textContent = data.load ?? "—";
+
+      const cpuPct = Number(data.cpu_used_pct ?? 0);
+      $("cpuPct").textContent = cpuPct.toFixed(1) + "%";
+      setBar($("cpuBar"), cpuPct);
+
+      const mem = data.memory ?? {};
+      const memPct = Number(mem.used_pct ?? 0);
+      setBar($("memBar"), memPct);
+      $("memText").textContent = `${fmtBytes(mem.used ?? 0)} / ${fmtBytes(mem.total ?? 0)} (${memPct.toFixed(1)}%)`;
+
+      const disk = data.disk ?? {};
+      const diskPct = Number(disk.used_pct ?? 0);
+      setBar($("diskBar"), diskPct);
+      $("diskText").textContent = `${fmtBytes(disk.used ?? 0)} / ${fmtBytes(disk.total ?? 0)} (${diskPct.toFixed(1)}%)`;
+
+      const nets = Array.isArray(data.network) ? data.network : [];
+      $("netBody").innerHTML = nets.map(n =>
+        `<tr><td>${n.iface}</td><td>${fmtBytes(n.rx_bytes)}</td><td>${fmtBytes(n.tx_bytes)}</td></tr>`
+      ).join("") || `<tr><td colspan="3" class="hint">—</td></tr>`;
+
+      setApi(true, "online");
+    }catch(e){
+      $("raw").textContent = JSON.stringify({ error: String(e) }, null, 2);
+      $("netBody").innerHTML = `<tr><td colspan="3" class="hint">offline</td></tr>`;
+      setApi(false, "offline");
+    }
+  }
+
+  function setAuto(on){
+    auto = on;
+    $("btnAuto").textContent = "Auto: " + (auto ? "ON" : "OFF");
+    if (timer) clearInterval(timer);
+    timer = auto ? setInterval(fetchStatus, 3000) : null;
+  }
+
+  $("btnRefresh").addEventListener("click", fetchStatus);
+  $("btnAuto").addEventListener("click", () => setAuto(!auto));
+
+  setAuto(true);
+  fetchStatus();
+let currentLog = "/admin/logs/nginx-error";
+
+async function fetchLog(){
+  try{
+    const r = await fetch(currentLog, { cache: "no-store" });
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const text = await r.text();
+    $("nginxLog").textContent = text || "(empty)";
+  } catch(e){
+    $("nginxLog").textContent = "Log fetch failed: " + e;
+  }
+}
+
+$("btnErr").addEventListener("click", () => { currentLog = "/admin/logs/nginx-error"; fetchLog(); });
+$("btnAcc").addEventListener("click", () => { currentLog = "/admin/logs/nginx-access"; fetchLog(); });
+$("btnLogRefresh").addEventListener("click", fetchLog);
+
+</script>
+</body>
+</html>
+

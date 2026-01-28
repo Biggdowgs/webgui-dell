@@ -1,0 +1,20 @@
+# Secrets / auth
+auth/*.htpasswd
+auth/*.passwd
+auth/*secret*
+*.key
+*.pem
+
+# Local-only stuff
+*.log
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+env/
+
+# OS/editor
+.vscode/
+.idea/

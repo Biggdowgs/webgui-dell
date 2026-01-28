@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DeadZone Vault</title>
+
+  <!-- Shared theme (wallpaper, pills, header, dz-wrap) -->
+  <link rel="stylesheet" href="/assets/css/deadzone.css">
+
+  <style>
+    .card{
+      background:#0b0f14;
+      border:1px solid #2a0f12;
+      border-radius:16px;
+      padding:16px;
+      box-shadow:0 12px 34px rgba(0,0,0,.35);
+    }
+    .muted{ color:#b8c0cc; }
+    code{ color:#ffb4bc; }
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap:12px;
+      margin-top:12px;
+    }
+    a.box{
+      display:block;
+      padding:14px;
+      border-radius:16px;
+      border:1px solid #3a1418;
+      background: rgba(0,0,0,.35);
+      color:#e8eef6;
+      text-decoration:none;
+    }
+    a.box:hover{ border-color:#ff4d5a; color:#ff4d5a; }
+    .top{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-bottom:12px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      background:#ff4d5a;
+      box-shadow:0 0 14px rgba(255,77,90,.55);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <div style="font-weight:800;">DeadZone Vault</div>
+        <div class="muted">Secure file staging and sharing</div>
+      </div>
+    </div>
+    <div class="muted">
+      <a href="/admin/" class="pill">Admin</a>
+      <a href="/files/browse/" class="pill">Browse</a>
+    </div>
+  </header>
+
+  <main class="dz-wrap">
+    <div class="card">
+      <div class="top">
+        <div class="muted">
+          You’re authenticated. Pick a lane.
+        </div>
+        <div class="muted">
+          Endpoint: <code>/files/</code>
+        </div>
+      </div>
+
+      <div class="grid">
+        <a class="box" href="/files/browse/">Browse UI (search + upload)</a>
+        <a class="box" href="/files/list/">JSON Listing (API style)</a>
+        <a class="box" href="/files/list/downloads/">downloads (JSON)</a>
+        <a class="box" href="/files/list/share/">share (JSON)</a>
+        <a class="box" href="/files/list/documents/">documents (JSON)</a>
+      </div>
+
+      <div class="muted" style="margin-top:12px;">
+        Tip: Uploads go through <code>/files/upload/</code> and land in the folder you select in the Browse UI.
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>DeadZone Admin Logs</title>
+  <link rel="stylesheet" href="/assets/css/deadzone.css">
+</head>
+<body>
+<header>
+  <div>
+    <div style="font-weight:800;">Admin Logs</div>
+    <div class="muted">Nginx access + error</div>
+  </div>
+  <div class="muted">
+    <a class="pill" href="/admin/">Status</a>
+    <a class="pill" href="/admin/logs/">Logs</a>
+    <a class="pill" href="/admin/shell/">Shell</a>
+  </div>
+</header>
+
+<main class="dz-wrap">
+  <div class="card" style="padding:16px;">
+    <div class="row" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+      <div class="row" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button class="pill" id="err">Error log</button>
+        <button class="pill" id="acc">Access log</button>
+        <button class="pill" id="refresh">Refresh</button>
+      </div>
+      <div class="row" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <label class="muted">Tail</label>
+        <input id="lines" type="number" min="50" max="2000" value="250" style="width:110px;">
+        <span class="pill" id="ts">—</span>
+      </div>
+    </div>
+
+    <div style="height:12px"></div>
+    <pre id="out" style="margin:0; padding:12px; border-radius:12px; background:#07090c; border:1px solid #2a0f12; overflow:auto; max-height:520px;">Pick a log…</pre>
+  </div>
+</main>
+
+<script>
+let which = "error";
+
+async function fetchText(url){
+  const r = await fetch(url, {cache:"no-store", credentials:"include"});
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  return await r.text();
+}
+
+async function load(){
+  const out = document.getElementById("out");
+  const ts = document.getElementById("ts");
+  const n = Math.max(50, Math.min(2000, parseInt(document.getElementById("lines").value || "250", 10)));
+  out.textContent = "Loading…";
+  try{
+    const url = which === "error" ? "/admin/logs/nginx-error" : "/admin/logs/nginx-access";
+    const text = await fetchText(url);
+    const lines = text.split("\n").slice(-n).join("\n");
+    out.textContent = lines || "(empty)";
+    ts.textContent = new Date().toLocaleString();
+  }catch(e){
+    out.textContent = "Failed: " + e;
+  }
+}
+
+document.getElementById("err").addEventListener("click", ()=>{ which="error"; load(); });
+document.getElementById("acc").addEventListener("click", ()=>{ which="access"; load(); });
+document.getElementById("refresh").addEventListener("click", load);
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DeadZone Vault Locked</title>
+  <link rel="stylesheet" href="/assets/css/deadzone.css">
+  <style>
+    .card{
+      background:#0b0f14;
+      border:1px solid #2a0f12;
+      border-radius:16px;
+      padding:16px;
+      box-shadow:0 12px 34px rgba(0,0,0,.35);
+    }
+    .muted{ color:#b8c0cc; }
+    code{ color:#ffb4bc; }
+    .btn{
+      display:inline-block;
+      margin-top:12px;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid #3a1418;
+      background: rgba(0,0,0,.35);
+      color:#e8eef6;
+      text-decoration:none;
+    }
+    .btn:hover{ border-color:#ff4d5a; color:#ff4d5a; }
+  </style>
+</head>
+<body>
+  <div class="dz-wrap">
+    <header>
+      <div>
+        <div style="font-weight:800;">DeadZone Vault</div>
+        <div class="muted">Authorization required (HTTP 401)</div>
+      </div>
+      <div>
+        <a class="pill" href="/admin/">Admin</a>
+        <a class="pill" href="/files/browse/">Browse UI</a>
+      </div>
+    </header>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px; color:#ff4d5a;">Access Locked</h2>
+      <div class="muted">
+        This area is protected by Basic Auth (<code>DeadZone Files</code>).<br>
+        Log in to access the vault.
+      </div>
+      <a class="btn" href="/files/">Try again</a>
+    </div>
+  </div>
+</body>
+</html>
+

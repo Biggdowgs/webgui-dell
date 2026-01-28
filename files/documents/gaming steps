@@ -1,0 +1,60 @@
+# ========= ONE-TIME SETUP =========
+
+# Enable GameMode user service
+systemctl --user enable --now gamemoded.service
+
+# Create GameMode start script
+mkdir -p ~/.local/bin
+nano ~/.local/bin/gamemode-start.sh
+
+# (paste inside)
+# !/usr/bin/env bash
+powerprofilesctl set performance >/dev/null 2>&1 || true
+
+chmod +x ~/.local/bin/gamemode-start.sh
+
+# Create GameMode end script
+nano ~/.local/bin/gamemode-end.sh
+
+# (paste inside)
+# !/usr/bin/env bash
+powerprofilesctl set balanced >/dev/null 2>&1 || true
+
+chmod +x ~/.local/bin/gamemode-end.sh
+
+# Create GameMode config
+nano ~/.config/gamemode.ini
+
+# (paste inside)
+# [general]
+# renice=0
+#
+# [custom]
+# start=~/.local/bin/gamemode-start.sh
+# end=~/.local/bin/gamemode-end.sh
+
+
+# ========= STEAM LAUNCH OPTIONS (SET ONCE) =========
+# gamemoderun __GL_THREADED_OPTIMIZATIONS=1 %command%
+
+
+# ========= EVERY TIME BEFORE PLAYING =========
+
+gamemode-start.sh
+powerprofilesctl set performance
+sudo nvidia-smi -pm 1
+sudo nvidia-smi -lgc 1600,2000
+watch -n 1 nvidia-smi
+
+
+# ========= QUICK CHECKS =========
+
+
+
+
+
+# ========= AFTER PLAYING (OPTIONAL) =========
+
+sudo nvidia-smi -rgc
+powerprofilesctl set balanced
+gamemode-end.sh
